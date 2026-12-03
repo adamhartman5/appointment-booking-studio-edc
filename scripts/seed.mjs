@@ -26,9 +26,21 @@ const slots = [
 ]
 
 const services = [
-  {name: 'Onbarding Call'},
-  {name: "Initial Consultation"},
-  {name: 'Technology Review'},
+  {
+    name: 'Onboarding Call',
+    description: 'The first call after signing on with us',
+    centPrice: 7500
+  },
+  {
+    name: "Initial Consultation",
+    description: 'The initial call with us.',
+    centPrice: 15000
+  },
+  {
+    name: 'Technology Review',
+    description: 'We will review your technology stack and make recommendations.',
+    centPrice: 25000
+  },
 ]
 
 const customers = [
@@ -64,16 +76,27 @@ async function createSlot(startTime, endTime){
   return newSlot
 }
 
-async function createService(name){
+async function createService(name, description, centPrice){
   const existing = await db.orm.public.Service.where({ name }).first()
-  if(existing) return existing
+  if(existing){
+    const existingDescPrice = await db.orm.public.Service.where({ name, description, centPrice}).first()
+    if (existingDescPrice) {return existingDescPrice}
+    else {
+      const newDescPrice = await db.orm.public.Service.where({ name }).update({
+        description,
+        centPrice
+      })
+      return newDescPrice
+    }} 
+    else {
+      const newService = await db.orm.public.Service.create({
+        centPrice,
+        description,
+        name
+      })
 
-  const newService = await db.orm.public.Service.create({
-    name
-  })
-
-  return newService
-}
+      return newService
+}}
 
 async function createCustomer(name, email, phone){
   const existing = await db.orm.public.Customer.where({ email }).first()
@@ -119,7 +142,7 @@ async function main(){
 
   for (let i = 0; i < slots.length; i++){
     const newSlot = await createSlot(slots[i].startTime, slots[i].endTime)
-    const newService = await createService(services[i].name)
+    const newService = await createService(services[i].name, services[i].description, services[i].centPrice)
     const newCustomer = await createCustomer(customers[i].name, customers[i].email, customers[i].phone)
 
     await createAppointment(newSlot.id, newService.id, newCustomer.id, newCalendar.id)
@@ -131,4 +154,8 @@ async function main(){
 main().catch((error) => {
   console.error(error)
   process.exit(1)
+})
+
+ main().finally(async () => {
+  await db.close()
 })

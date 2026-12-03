@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b2e19bb3f5b406c2f4d5f3a3ae0998d2e30e2289de6d10f01b3eaa5c2791f9ed'>;
+  StorageHashBase<'0932368fb6b248253cf86f3b1950bbab6955e382feefb9ef25e012bc386cc279'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -355,6 +355,8 @@ export namespace Models {
     readonly [RelationKeys]?: 'appointment';
   };
   export type public_Service = {
+    centPrice: FieldOutputTypes['public']['Service']['centPrice'];
+    description: FieldOutputTypes['public']['Service']['description'];
     id: FieldOutputTypes['public']['Service']['id'];
     name: FieldOutputTypes['public']['Service']['name'];
     appointment: public_Appointment[];
@@ -579,6 +581,18 @@ type ContractBase = Omit<
             };
             readonly Service: {
               columns: {
+                readonly centPrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -821,6 +835,14 @@ type ContractBase = Omit<
           };
           readonly Service: {
             readonly fields: {
+              readonly centPrice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -847,6 +869,8 @@ type ContractBase = Omit<
               readonly table: 'Service';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly centPrice: { readonly column: 'centPrice' };
+                readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
               };
